@@ -165,3 +165,11 @@ CREATE TABLE IF NOT EXISTS auditoria (
   detalhe  TEXT,
   data     JSONB NOT NULL
 );
+
+-- Marcas de estado do próprio banco. `inicializado` diz que a carga inicial já
+-- foi feita (ou que o ambiente foi zerado de propósito pelo administrador), e
+-- impede que os dados de demonstração voltem na próxima subida do servidor.
+CREATE TABLE IF NOT EXISTS app_meta (
+  chave TEXT PRIMARY KEY,
+  valor JSONB NOT NULL
+);

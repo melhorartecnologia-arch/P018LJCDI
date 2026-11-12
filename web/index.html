@@ -3051,6 +3051,70 @@ input::placeholder,textarea::placeholder{color:#b0a795}
   </div>
 </sc-if>
 
+<sc-if value="{{sRst}}" hint-placeholder-val="{{false}}">
+  <div data-screen-label="Reinicialização de dados" style="animation:fadeUp .25s ease;max-width:900px">
+    <div style="font-size:21px;font-weight:700;margin:2px 0 3px">Reinicialização de dados</div>
+    <div style="font-size:13px;color:#8a8378;margin-bottom:18px">Apaga em definitivo os dados da plataforma, por conjunto ou de uma vez, para deixar o ambiente como no primeiro dia · exclusivo do Administrador Técnico</div>
+
+    <div style="background:#fdf2f0;border:1px solid #e7c4bc;border-radius:12px;padding:16px 18px;margin-bottom:16px">
+      <div style="font-size:14px;font-weight:700;color:#a33a2b;margin-bottom:5px">⚠ Não há como desfazer</div>
+      <div style="font-size:12.5px;color:#6b6459;line-height:1.6">O que for apagado aqui sai do banco de dados e não volta — não existe lixeira nem histórico de recuperação. Antes de prosseguir, baixe as exportações que você quiser guardar (cadastros, relatórios e trilha de auditoria). A sua conta de administrador é sempre preservada, para que a plataforma não fique sem ninguém que entre nela.</div>
+    </div>
+
+    <div style="display:flex;gap:9px;margin-bottom:16px;flex-wrap:wrap">
+      <div onClick="{{rstTudo}}" title="Marca todo o movimento e todos os cadastros, e reinicia a numeração" style="background:#272525;color:#fff;border-radius:9px;padding:10px 16px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap" style-hover="background:#3a3735">⟲ Zerar tudo — ambiente novo</div>
+      <div onClick="{{rstNada}}" style="border:1px solid #e5ddcd;color:#6b6459;background:#fff;border-radius:9px;padding:10px 16px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap" style-hover="background:#f7f3ea">Limpar seleção</div>
+      <div style="font-size:11.5px;color:#a89f90;line-height:1.5;align-self:center;flex:1;min-width:240px">"Zerar tudo" não inclui as configurações técnicas: o SMTP e as flags continuam valendo, para o ambiente seguir utilizável logo depois.</div>
+    </div>
+
+    <sc-for list="{{rstGrupos}}" as="g" hint-placeholder-count="3">
+      <div style="background:#fff;border:1px solid #eae3d6;border-radius:12px;overflow:hidden;margin-bottom:14px">
+        <div style="padding:13px 18px;border-bottom:1px solid #f1ece2">
+          <div style="font-size:14px;font-weight:700">{{g.titulo}}</div>
+          <div style="font-size:11.5px;color:#a89f90;margin-top:2px;line-height:1.5">{{g.sub}}</div>
+        </div>
+        <sc-for list="{{g.itens}}" as="it" hint-placeholder-count="4">
+          <div onClick="{{it.toggle}}" style="display:flex;align-items:flex-start;gap:13px;padding:12px 18px;border-bottom:1px solid #f5f1e8;cursor:pointer;background:{{it.bg}}">
+            <div style="width:36px;height:20px;border-radius:11px;background:{{it.swBg}};position:relative;flex:none;margin-top:1px;transition:background .15s">
+              <div style="position:absolute;top:2px;left:{{it.swX}};width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s"></div>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:13px;font-weight:600">{{it.rot}}</div>
+              <sc-if value="{{it.temArrasta}}" hint-placeholder-val="{{true}}"><div style="font-size:11.5px;color:#8a8378;margin-top:2px;line-height:1.5">{{it.arrasta}}</div></sc-if>
+              <sc-if value="{{it.temDep}}" hint-placeholder-val="{{false}}"><div style="font-size:11px;color:#a33a2b;margin-top:3px;line-height:1.5">↳ {{it.depTxt}}</div></sc-if>
+            </div>
+            <div style="font-size:11.5px;font-weight:600;color:#8a8378;white-space:nowrap;flex:none;margin-top:2px">{{it.qtd}}</div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+
+    <div style="background:#fff;border:1px solid #eae3d6;border-radius:12px;padding:16px 18px;margin-bottom:14px">
+      <div onClick="{{toggleRstSeq}}" style="display:flex;align-items:flex-start;gap:13px;cursor:pointer">
+        <div style="width:36px;height:20px;border-radius:11px;background:{{rstSeqBg}};position:relative;flex:none;margin-top:1px;transition:background .15s">
+          <div style="position:absolute;top:2px;left:{{rstSeqX}};width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s"></div>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:600">Reiniciar a numeração</div>
+          <div style="font-size:11.5px;color:#8a8378;margin-top:2px;line-height:1.5">O próximo pedido volta a ser PED-0001, a próxima cotação COT-001 e assim por diante. Sem isso, a numeração continua de onde parou.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:#fff;border:2px solid #e7c4bc;border-radius:12px;padding:18px 20px">
+      <div style="font-size:13px;font-weight:700;color:#a33a2b;margin-bottom:4px">{{rstResumo}}</div>
+      <div style="font-size:12px;color:#6b6459;line-height:1.6;margin-bottom:13px">Para confirmar, digite <b>ZERAR</b> no campo abaixo. O apagamento fica registrado na trilha de auditoria com o seu nome, a data e os conjuntos apagados — mesmo quando a própria trilha é apagada, ela recomeça por este registro.</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <input value="{{rstConfirma}}" onChange="{{setRstConfirma}}" placeholder="Digite ZERAR" style="flex:1;min-width:200px;box-sizing:border-box;padding:11px 14px;border:1px solid #ddd5c7;border-radius:9px;font:inherit;font-size:14px;font-weight:700;letter-spacing:.08em;background:#fff;outline:none;color:#272525">
+        <div onClick="{{executarReset}}" style="background:{{rstBtnBg}};color:#fff;border-radius:9px;padding:12px 20px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap">{{rstBtnLabel}}</div>
+      </div>
+      <sc-if value="{{rstTemMsg}}" hint-placeholder-val="{{false}}">
+        <div style="margin-top:13px;font-size:12.5px;color:{{rstMsgFg}};background:{{rstMsgBg}};border:1px solid {{rstMsgBd}};border-radius:9px;padding:11px 13px;line-height:1.55">{{rstMsg}}</div>
+      </sc-if>
+    </div>
+  </div>
+</sc-if>
+
 <sc-if value="{{sCfgAnalise}}" hint-placeholder-val="{{false}}">
   <div data-screen-label="Análise fiscal (IA)" style="animation:fadeUp .25s ease;max-width:820px">
     <div style="font-size:21px;font-weight:700;margin:2px 0 3px">Análise fiscal por IA</div>
@@ -4502,11 +4566,15 @@ class Component extends DCLogic {
   // ── Persistência full-stack (API Node.js + PostgreSQL) ──────────────────
   // Coleções persistentes; todo o resto do estado é de sessão/UI.
   _persistKeys=['seq','fornecedores','contratos','produtos','revendas','pedidos','cotacoes','faturamentos','pagamentos','auditoria','configEmail','configPlataforma','usuarios','inventarios','categorias'];
+  // O servidor é a fonte da verdade, coleção vazia inclusive: se ele devolve
+  // zero produtos, é porque não há produtos. Manter os do estado inicial aqui
+  // faria o ambiente zerado se reconstituir sozinho na gravação seguinte.
   _hydrate(){ this._hydrating=true;
-    fetch('/api/state').then(r=>r.ok?r.json():null).then(d=>{ if(d&&typeof d==='object'){ const patch={}; this._persistKeys.forEach(k=>{ if(d[k]!==undefined) patch[k]=d[k]; });
-      if(Array.isArray(patch.usuarios)&&!patch.usuarios.length) delete patch.usuarios; // banco antigo sem usuários: mantém os iniciais
-      if(Array.isArray(patch.categorias)&&!patch.categorias.length) delete patch.categorias; // idem para as categorias do catálogo
-      this.setState(patch); } })
+    return fetch('/api/state').then(r=>r.ok?r.json():null).then(d=>{ if(d&&typeof d==='object'){ const patch={}; this._persistKeys.forEach(k=>{ if(d[k]!==undefined) patch[k]=d[k]; });
+      this.setState(patch);
+      // a assinatura passa a ser a do servidor: a próxima gravação não
+      // ressuscita o que acabou de ser apagado
+      this._lastSig=JSON.stringify(this._persistKeys.reduce((o,k)=>{o[k]=patch[k]!==undefined?patch[k]:(this.state||{})[k];return o;},{})); } })
       .catch(()=>{}).finally(()=>{ this._hydrating=false; }); }
   setState(update,cb){ super.setState(update,cb); if(!this._hydrating) this._schedulePersist(); }
   _schedulePersist(){ clearTimeout(this._persistTimer); this._persistTimer=setTimeout(()=>this._persist(),450); }
@@ -4518,6 +4586,7 @@ class Component extends DCLogic {
     logado:false, loginRole:'loja', loginEmail:'', loginSenha:'', loginErro:null,
     loginOcupado:false, loginAviso:null, trocaObrig:null, trocaNova:'', trocaNova2:'', trocaErro:null,
     recAberto:false, recEmail:'', recMsg:null, authToken:null,
+    rstSel:{}, rstSeq:true, rstConfirma:'', rstOcupado:false, rstMsg:null, rstMsgTipo:null,
     role:null, scr:null, fornAtivo:1, revAtivo:1, revGrupo:false, ajudaStep:0, ajudaPlay:false, ajudaMax:false, toast:null,
     usuario:null, buscaUsr:'', filtroPapel:'todos', invTplData:new Date().toLocaleDateString('pt-BR'),
     usuarios:[
@@ -5074,6 +5143,133 @@ class Component extends DCLogic {
       afEngineTxt:eng.engine==='claude'?'IA Claude (API Anthropic) — chave configurada no servidor':'Analisador local do servidor — para usar a IA Claude, configure a variável ANTHROPIC_API_KEY',
       afEngineClaude:eng.engine==='claude',
     }; }
+  // ── Configurações Técnicas › Reinicialização de dados ───────────────────
+  //
+  // Apagar é definitivo e não tem desfazer, então a tela trabalha com três
+  // garantias: o administrador vê quantos registros cada conjunto tem antes de
+  // marcar; quem depende de quem é resolvido pela própria tela (apagar um
+  // cadastro arrasta o movimento que o referencia, senão sobrariam pedidos
+  // apontando para fornecedores que não existem mais); e nada acontece sem a
+  // palavra de confirmação. Quem apaga de fato é o servidor.
+  RESET_GRUPOS=[
+    {id:'fatos',titulo:'Movimento (fatos)',
+     sub:'O que a operação gerou ao longo do tempo. Apagar aqui não mexe no cadastro.',
+     itens:[
+       ['pedidos','Pedidos','itens, trilha, conversa, rastreio e recebimentos'],
+       ['cotacoes','Cotações e propostas','rodadas, contrapropostas e anexos'],
+       ['faturamentos','Faturamentos','notas, documentos anexados e histórico de recusa'],
+       ['pagamentos','Pagamentos de royalties','comprovantes e fechamento mensal'],
+       ['inventarios','Inventários de estoque','todas as contagens lançadas'],
+       ['auditoria','Trilha de auditoria','todo o histórico de ações da plataforma']]},
+    {id:'cadastros',titulo:'Cadastros (dimensões)',
+     sub:'A base cadastral. Marcar um cadastro marca junto o movimento que depende dele.',
+     itens:[
+       ['produtos','Produtos homologados','ficha técnica, fotos e o De/Para por fornecedor'],
+       ['categorias','Categorias de produtos','os produtos também saem, pois são classificados por elas'],
+       ['fornecedores','Fornecedores','contratos e percentuais de royalty saem junto'],
+       ['revendas','Revendas','visibilidade e produtos bloqueados por revenda'],
+       ['usuarios','Usuários','todos menos você — a plataforma não pode ficar sem administrador']]},
+    {id:'config',titulo:'Configurações',
+     sub:'Deixe desmarcado para o ambiente continuar pronto para uso assim que for zerado.',
+     itens:[
+       ['configEmail','Configuração de e-mail (SMTP)','sem ela a plataforma para de enviar notificações'],
+       ['configPlataforma','Configurações da plataforma','flags administrativas, como a análise fiscal por IA']]},
+  ];
+  // Nome de cada conjunto, para a tela explicar as dependências em português.
+  RESET_ROTULO={pedidos:'Pedidos',cotacoes:'Cotações',faturamentos:'Faturamentos',
+    pagamentos:'Pagamentos de royalties',inventarios:'Inventários',auditoria:'Trilha de auditoria',
+    produtos:'Produtos',categorias:'Categorias',fornecedores:'Fornecedores',revendas:'Revendas',
+    usuarios:'Usuários',configEmail:'Configuração de e-mail',configPlataforma:'Configurações da plataforma'};
+  // Cadastro → movimento que o referencia e não pode sobreviver a ele.
+  RESET_DEP={
+    produtos:['pedidos','cotacoes','inventarios'],
+    categorias:['produtos'],
+    fornecedores:['pedidos','cotacoes','faturamentos','pagamentos','produtos'],
+    revendas:['pedidos','cotacoes','faturamentos','pagamentos'],
+  };
+  // Fecha a seleção sobre as dependências, nos dois sentidos: marcar um
+  // cadastro puxa o movimento; desmarcar o movimento solta o cadastro.
+  _rstFechar(sel){ const s={...sel};
+    for(let i=0;i<6;i++){ let mudou=false;
+      Object.entries(this.RESET_DEP).forEach(([k,deps])=>{ if(!s[k]) return;
+        deps.forEach(d=>{ if(!s[d]){ s[d]=true; mudou=true; } }); });
+      if(!mudou) break; }
+    return s; }
+  _rstSoltar(sel,desmarcado){ const s={...sel};
+    Object.entries(this.RESET_DEP).forEach(([k,deps])=>{ if(s[k]&&deps.includes(desmarcado)) s[k]=false; });
+    return s; }
+  toggleRst(k){ this._trs=this._trs||{}; if(!this._trs[k]) this._trs[k]=()=>this.setState(st=>{
+    const marcado=!st.rstSel[k];
+    let sel={...st.rstSel,[k]:marcado};
+    sel=marcado?this._rstFechar(sel):this._rstSoltar(sel,k);
+    return {rstSel:sel,rstMsg:null}; }); return this._trs[k]; }
+  rstTudo=()=>this.setState(s=>({rstSel:this._rstFechar(
+    this.RESET_GRUPOS.filter(g=>g.id!=='config').reduce((o,g)=>{g.itens.forEach(([k])=>o[k]=true);return o;},{})),
+    rstSeq:true,rstMsg:null}));
+  rstNada=()=>this.setState({rstSel:{},rstConfirma:'',rstMsg:null});
+  toggleRstSeq=()=>this.setState(s=>({rstSeq:!s.rstSeq,rstMsg:null}));
+  setRstConfirma=e=>this.setState({rstConfirma:e.target.value,rstMsg:null});
+  // Quantos registros cada conjunto tem agora.
+  _rstQtd(k){ const S=this.state;
+    if(k==='pagamentos') return Object.keys(S.pagamentos||{}).length;
+    if(k==='configEmail') return (S.configEmail&&S.configEmail.host)?1:0;
+    if(k==='configPlataforma') return Object.keys(S.configPlataforma||{}).length?1:0;
+    if(k==='usuarios') return Math.max(0,(S.usuarios||[]).length-1); // você fica
+    if(k==='fornecedores') return (S.fornecedores||[]).length+(S.contratos||[]).length;
+    return (S[k]||[]).length; }
+  executarReset=async()=>{
+    if(!this.pode('config.reset')) return this.setState({rstMsg:'Você não tem permissão para apagar dados.',rstMsgTipo:'erro'});
+    const S=this.state; const alvos=Object.keys(S.rstSel).filter(k=>S.rstSel[k]);
+    if(!alvos.length) return this.setState({rstMsg:'Selecione ao menos um conjunto de dados.',rstMsgTipo:'erro'});
+    if(String(S.rstConfirma||'').trim().toUpperCase()!=='ZERAR')
+      return this.setState({rstMsg:'Digite ZERAR no campo de confirmação para prosseguir.',rstMsgTipo:'erro'});
+    if(!S.authToken) return this.setState({rstMsg:'Sessão sem token de administrador — saia e entre de novo para apagar dados.',rstMsgTipo:'erro'});
+    this.setState({rstOcupado:true,rstMsg:null});
+    const r=await this._api('/api/admin/reset',
+      {token:S.authToken,alvos,confirmacao:S.rstConfirma,zerarSequencias:!!S.rstSeq});
+    if(!r.ok) return this.setState({rstOcupado:false,rstMsg:r.mensagem||'Não foi possível apagar os dados.',rstMsgTipo:'erro'});
+    // O estado da tela ainda é o antigo: recarrega do servidor antes de
+    // qualquer gravação, senão o que foi apagado voltaria na próxima sincronia.
+    await this._hydrate();
+    this.setState({rstOcupado:false,rstSel:{},rstConfirma:'',
+      selPed:null,selCot:null,selForn:null,selProd:null,selRev:null,modal:null,form:{},
+      rstMsgTipo:'ok',
+      rstMsg:r.total+' registro(s) apagado(s) em definitivo'+(S.rstSeq?' · numeração reiniciada':'')
+        +'. O ambiente está zerado — a trilha de auditoria recomeça com este apagamento.'});
+  };
+  cfgResetVals(){ const S=this.state; const isLoja=this.role==='loja';
+    const sel=S.rstSel||{};
+    const grupos=this.RESET_GRUPOS.map(g=>({titulo:g.titulo,sub:g.sub,
+      itens:g.itens.map(([k,rot,arr])=>{ const on=!!sel[k]; const n=this._rstQtd(k);
+        const deps=(this.RESET_DEP[k]||[]).filter(d=>d!==k);
+        return {rot,qtd:n===0?'vazio':(n+' registro'+(n>1?'s':'')),vazio:n===0,
+          arrasta:arr,temArrasta:!!arr,
+          depTxt:deps.length?('marca junto: '+deps.map(d=>this.RESET_ROTULO[d]||d).join(', ')):'',
+          temDep:deps.length>0,
+          toggle:this.toggleRst(k),
+          bg:on?'#fdf2f0':'#fff',bd:on?'#e7c4bc':'#eae3d6',
+          swBg:on?'#a33a2b':'#d9d2c4',swX:on?'17px':'3px'};})}));
+    const marcados=Object.keys(sel).filter(k=>sel[k]);
+    const total=marcados.reduce((a,k)=>a+this._rstQtd(k),0);
+    const pronto=marcados.length>0&&String(S.rstConfirma||'').trim().toUpperCase()==='ZERAR'&&!S.rstOcupado;
+    return {
+      sRst:isLoja&&this.scr==='cfgreset'&&this.pode('config.reset'),
+      rstGrupos:grupos,
+      rstTemSel:marcados.length>0,rstSemSel:marcados.length===0,
+      rstResumo:marcados.length?(marcados.length+' conjunto(s) · '+total+' registro(s) serão apagados em definitivo')
+        :'Nenhum conjunto selecionado.',
+      rstSeq:!!S.rstSeq,rstSeqBg:S.rstSeq?'#a33a2b':'#d9d2c4',rstSeqX:S.rstSeq?'17px':'3px',
+      toggleRstSeq:this.toggleRstSeq,rstTudo:this.rstTudo,rstNada:this.rstNada,
+      rstConfirma:S.rstConfirma||'',setRstConfirma:this.setRstConfirma,
+      executarReset:this.executarReset,
+      rstBtnBg:pronto?'#a33a2b':'#d6cec2',
+      rstBtnLabel:S.rstOcupado?'Apagando…':'Apagar definitivamente',
+      rstTemMsg:!!S.rstMsg,rstMsg:S.rstMsg||'',
+      rstMsgFg:S.rstMsgTipo==='ok'?'#2f6b39':'#a33a2b',
+      rstMsgBg:S.rstMsgTipo==='ok'?'#f4f9f4':'#fdf2f0',
+      rstMsgBd:S.rstMsgTipo==='ok'?'#d9e8db':'#e7c4bc',
+    }; }
+
   // ── Ajuda por rotina (tutorial em vídeo + passo a passo) ────────────────
   AJUDA_CONTEUDO = {
     "dash": {
@@ -8768,7 +8964,8 @@ class Component extends DCLogic {
     {mod:'Configurações Técnicas',itens:[
       ['config.email','Gerenciar configuração de e-mail (SMTP)',['admin']],
       ['config.analise','Habilitar/desabilitar análise fiscal por IA',['admin']],
-      ['config.usuarios','Gerenciar usuários e permissões',['admin']]]},
+      ['config.usuarios','Gerenciar usuários e permissões',['admin']],
+      ['config.reset','Apagar dados e zerar o ambiente',['admin']]]},
   ];
   PAPEIS={admin:'Administrador Técnico',loja:'Loja Cidade Imperial',fornecedor:'Fornecedor',revenda:'Revenda'};
   usuarioAtual(){ return this.state.usuarios.find(u=>u.id===this.state.usuario)||null; }
@@ -9052,7 +9249,8 @@ class Component extends DCLogic {
       {label:'Gestão',items:[pode('relatorios.ver')&&mk('rel','Relatórios'),pode('auditoria.ver')&&mk('seg','Segurança & Auditoria')]},
       {label:'Configurações Técnicas',items:[pode('config.email')&&mk('cfgemail','Configuração de e-mail'),
         pode('config.analise')&&mk('cfganalise','Análise fiscal (IA)'),
-        pode('config.usuarios')&&mk('usuarios','Usuários e permissões')]}]; }
+        pode('config.usuarios')&&mk('usuarios','Usuários e permissões'),
+        pode('config.reset')&&mk('cfgreset','Reinicialização de dados')]}]; }
     else if(isForn) navGroups=[
       {label:'Operação',items:[mk('fped','Pedidos recebidos',fPedPend),mk('fcot','Cotações convidadas',fCotPend),mk('ffat','Meus faturamentos')]},
       {label:'Cadastros',items:[mk('fprod','Meus produtos',S.produtos.filter(p=>this._pTemForn(p,fid)&&!this._fichaCompleta(p)).length)]},
@@ -10491,6 +10689,7 @@ class Component extends DCLogic {
       // configurações técnicas · e-mail (SMTP)
       ...this.cfgEmailVals(),
       ...this.cfgAnaliseVals(),
+      ...this.cfgResetVals(),
       // dashboard
       kpis,recRows,barRows,
       // pedidos

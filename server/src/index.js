@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { query, driver } from './db.js'
 import { migrate } from './migrate.js'
 import { loadState, saveState, loadCollection, COLLECTION_KEYS, loadConfigEmail, saveAnexo, loadAnexo,
-  lerUsuarioPorEmail, lerUsuarioPorId, atualizarUsuario } from './repo.js'
+  lerUsuarioPorEmail, lerUsuarioPorId, atualizarUsuario, resetarDados, ALVOS_RESET_VALIDOS } from './repo.js'
 import * as auth from './auth.js'
 import { verifyConfig, sendTest, sendNotify } from './email.js'
 import { analisarDocumento, engineAtual, claudeDisponivel } from './analise-fiscal.js'
@@ -208,6 +208,54 @@ app.post('/api/auth/recuperar', async (req, res) => {
     console.error('[server] recuperar acesso:', err)
     res.json(generica)
   }
+})
+
+// ── Reinicialização de dados (Configurações Técnicas › Zerar ambiente) ──────
+// Apagar em definitivo é operação de banco e de administrador: exige sessão
+// autenticada com perfil de Administrador Técnico e a palavra de confirmação.
+// O cliente não apaga nada sozinho — se apagasse pelo PUT /api/state, correria
+// com outra sessão gravando e deixaria anexos órfãos.
+const PALAVRA_RESET = 'ZERAR'
+
+app.post('/api/admin/reset', async (req, res, next) => {
+  try {
+    const { token, alvos, confirmacao, zerarSequencias } = req.body || {}
+    const s = auth.lerSessao(token)
+    if (!s || s.papel !== 'admin') {
+      return res.status(403).json({ ok: false, erro: 'sem_permissao',
+        mensagem: 'Apenas o Administrador Técnico, com sessão ativa, pode apagar dados.' })
+    }
+    if (String(confirmacao || '').trim().toUpperCase() !== PALAVRA_RESET) {
+      return res.status(400).json({ ok: false, erro: 'confirmacao',
+        mensagem: `Digite ${PALAVRA_RESET} para confirmar.` })
+    }
+    const pedidos = Array.isArray(alvos) ? alvos.filter((a) => ALVOS_RESET_VALIDOS.includes(a)) : []
+    if (!pedidos.length) {
+      return res.status(400).json({ ok: false, erro: 'sem_alvo',
+        mensagem: 'Selecione ao menos um conjunto de dados para apagar.' })
+    }
+    const quem = await lerUsuarioPorId(s.usuarioId)
+    const agora = new Date()
+    const quando = agora.toLocaleDateString('pt-BR') + ' ' +
+      agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+
+    const apagados = await resetarDados({
+      alvos: pedidos,
+      preservarUsuarioId: s.usuarioId,
+      zerarSequencias: !!zerarSequencias,
+      registro: {
+        quando,
+        usuario: (quem && quem.nome) || s.email,
+        acao: 'Reinicialização de dados',
+        detalhe: pedidos.join(', ') + (zerarSequencias ? ' · sequências reiniciadas' : '')
+          + ' · executado por ' + s.email,
+        modulo: 'Configurações', severidade: 'critico',
+      },
+    })
+    const total = Object.values(apagados).reduce((a, n) => a + n, 0)
+    console.log(`[server] reinicialização de dados por ${s.email}: ${total} registro(s) apagado(s)`)
+    res.json({ ok: true, apagados, total })
+  } catch (err) { next(err) }
 })
 
 // ── E-mail (SMTP) — gerenciado no painel de Configurações Técnicas ──────────

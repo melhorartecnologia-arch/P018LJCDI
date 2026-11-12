@@ -9,6 +9,7 @@
     "start:server": "node server/src/index.js",
     "migrate": "node server/src/migrate.js",
     "docker": "docker compose up --build",
-    "docker:stop": "docker compose down"
+    "docker:stop": "docker compose down",
+    "test:e2e": "bash tests/run.sh"
   }
 }

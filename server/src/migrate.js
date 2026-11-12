@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { exec, waitReady, driver } from './db.js'
-import { isEmpty, saveState, atualizarUsuario } from './repo.js'
+import { isEmpty, saveState, atualizarUsuario, jaInicializado, marcarInicializado } from './repo.js'
 import { config } from './config.js'
 import { hashSenha, gerarSenha } from './auth.js'
 
@@ -39,12 +39,20 @@ export async function migrate() {
   await exec(schema)
   console.log('[migrate] schema aplicado')
 
+  // Banco já inicializado uma vez — inclusive um que o administrador zerou de
+  // propósito. Nada é semeado: um ambiente zerado tem de continuar zerado
+  // depois do próximo restart.
+  const inicializado = await jaInicializado()
+
   if (!config.dbSeed) {
     console.log('[migrate] seed desativado (DB_SEED=false)')
+  } else if (inicializado) {
+    console.log('[migrate] banco já inicializado — seed ignorado')
   } else if (await isEmpty()) {
     const seed = JSON.parse(await readFile(resolve(dbDir, 'seed.json'), 'utf8'))
     await saveState(seed)
     await semearCredenciais(seed.usuarios)
+    await marcarInicializado()
     console.log('[migrate] dados iniciais carregados')
   } else {
     console.log('[migrate] dados existentes encontrados — seed ignorado')
@@ -69,6 +77,9 @@ export async function migrate() {
         console.log('[migrate] categorias iniciais semeadas em banco existente')
       }
     }
+    // A partir daqui o banco é considerado inicializado: os remendos acima não
+    // tornam a rodar, e um ambiente zerado não volta a ser semeado.
+    await marcarInicializado()
   }
 }
 

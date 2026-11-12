@@ -243,6 +243,109 @@ export async function atualizarUsuario(id, patch) {
   return novo
 }
 
+// ---- Reinicialização de dados (Configurações Técnicas › Zerar ambiente) ----
+//
+// Apagar é operação de banco, não de tela: o cliente não manda um estado vazio
+// (isso correria com outra sessão gravando e deixaria anexos órfãos). Aqui cada
+// alvo vira um DELETE, tudo numa transação só, e o que depende cai junto.
+//
+// `arrasta` são as tabelas que não fazem sentido sobreviver ao alvo: contrato
+// sem fornecedor, anexo sem faturamento.
+const ALVOS_RESET = {
+  pedidos: { rotulo: 'Pedidos', tabelas: ['pedidos'] },
+  cotacoes: { rotulo: 'Cotações e propostas', tabelas: ['cotacoes'] },
+  faturamentos: { rotulo: 'Faturamentos', tabelas: ['faturamentos'], arrasta: ['anexos'] },
+  pagamentos: { rotulo: 'Pagamentos de royalties', tabelas: ['pagamentos'] },
+  inventarios: { rotulo: 'Inventários de estoque', tabelas: ['inventarios'] },
+  auditoria: { rotulo: 'Trilha de auditoria', tabelas: ['auditoria'] },
+  produtos: { rotulo: 'Produtos homologados', tabelas: ['produtos'] },
+  categorias: { rotulo: 'Categorias de produtos', tabelas: ['categorias'] },
+  fornecedores: { rotulo: 'Fornecedores', tabelas: ['fornecedores'], arrasta: ['contratos'] },
+  revendas: { rotulo: 'Revendas', tabelas: ['revendas'] },
+  usuarios: { rotulo: 'Usuários', tabelas: [] }, // tratado à parte: preserva quem executa
+  configEmail: { rotulo: 'Configuração de e-mail', tabelas: ['config_email'] },
+  configPlataforma: { rotulo: 'Configurações da plataforma', tabelas: ['config_plataforma'] },
+}
+
+export const ALVOS_RESET_VALIDOS = Object.keys(ALVOS_RESET)
+
+async function contar(client, tabela) {
+  const r = await client.query(`SELECT COUNT(*)::int AS n FROM ${tabela}`)
+  return r.rows[0].n
+}
+
+// Apaga os alvos pedidos. `preservarUsuarioId` nunca é removido — a plataforma
+// não pode ficar sem ninguém que entre nela.
+export async function resetarDados({ alvos, preservarUsuarioId, zerarSequencias, registro }) {
+  const apagados = {}
+  await withTx(async (client) => {
+    for (const alvo of alvos) {
+      const def = ALVOS_RESET[alvo]
+      if (!def) continue
+      let n = 0
+      for (const t of [...def.tabelas, ...(def.arrasta || [])]) {
+        n += await contar(client, t)
+        await client.query(`DELETE FROM ${t}`)
+      }
+      if (alvo === 'usuarios') {
+        n = await contar(client, 'usuarios')
+        await client.query('DELETE FROM usuarios WHERE id <> $1', [preservarUsuarioId])
+        n -= await contar(client, 'usuarios')
+      }
+      apagados[alvo] = n
+    }
+
+    if (zerarSequencias) {
+      await client.query(
+        `INSERT INTO app_seq (id, ped, cot, forn, prod, rev, ctr, nf)
+         VALUES (1, 1, 1, 1, 1, 1, 1, 1)
+         ON CONFLICT (id) DO UPDATE SET
+           ped = 1, cot = 1, forn = 1, prod = 1, rev = 1, ctr = 1, nf = 1`
+      )
+    }
+
+    // A trilha recomeça com o próprio apagamento: zerar a auditoria não pode
+    // apagar o registro de quem zerou. `ord` 0 é a entrada mais recente, então
+    // o registro entra na frente e o resto é renumerado.
+    if (registro) {
+      const antigas = (await client.query('SELECT data FROM auditoria ORDER BY ord')).rows.map((r) => r.data)
+      await client.query('DELETE FROM auditoria')
+      const linhas = [registro, ...antigas]
+      for (let i = 0; i < linhas.length; i++) {
+        const a = linhas[i]
+        await client.query(
+          'INSERT INTO auditoria (ord, quando, usuario, acao, detalhe, data) VALUES ($1, $2, $3, $4, $5, $6)',
+          [i, a.quando, a.usuario, a.acao, a.detalhe, a]
+        )
+      }
+    }
+
+    // Marca o banco como já inicializado: sem isso, a carga inicial voltaria a
+    // semear os dados de demonstração na próxima subida do servidor, e o
+    // ambiente zerado duraria até o primeiro restart.
+    await client.query(
+      `INSERT INTO app_meta (chave, valor) VALUES ('inicializado', 'true'::jsonb)
+       ON CONFLICT (chave) DO UPDATE SET valor = EXCLUDED.valor`
+    )
+  })
+  return apagados
+}
+
+// O banco já passou por carga inicial (ou por uma reinicialização deliberada)?
+export async function jaInicializado() {
+  try {
+    const r = await query("SELECT valor FROM app_meta WHERE chave = 'inicializado'")
+    return r.rows.length > 0
+  } catch { return false }
+}
+
+export async function marcarInicializado() {
+  await query(
+    `INSERT INTO app_meta (chave, valor) VALUES ('inicializado', 'true'::jsonb)
+     ON CONFLICT (chave) DO UPDATE SET valor = EXCLUDED.valor`
+  )
+}
+
 export async function isEmpty() {
   const res = await query('SELECT COUNT(*)::int AS n FROM fornecedores')
   return res.rows[0].n === 0
