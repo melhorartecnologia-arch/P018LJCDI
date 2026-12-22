@@ -28,16 +28,19 @@ const ARRAY_TABLES = [
   },
   {
     name: 'pedidos',
+    idSql: 'text',
     columns: ['id', 'ord', 'revenda_id', 'fornecedor_id', 'cotacao_id', 'total', 'status', 'data_criacao', 'data'],
     row: (o, i) => [o.id, i, o.revendaId, o.fornecedorId, o.cotacaoId, o.total, o.status, o.data, o],
   },
   {
     name: 'cotacoes',
+    idSql: 'text',
     columns: ['id', 'ord', 'pedido_id', 'prazo', 'status', 'vencedor_id', 'data'],
     row: (o, i) => [o.id, i, o.pedidoId, o.prazo, o.status, o.vencedorId, o],
   },
   {
     name: 'faturamentos',
+    idSql: 'text',
     columns: ['id', 'ord', 'pedido_id', 'fornecedor_id', 'revenda_id', 'valor', 'competencia', 'royalty_pct', 'royalty_valor', 'data'],
     row: (o, i) => [o.id, i, o.pedidoId, o.fornecedorId, o.revendaId, o.valor, o.competencia, o.royaltyPct, o.royaltyValor, o],
   },
@@ -190,6 +193,122 @@ export async function saveState(state) {
       )
     }
   })
+}
+
+// ---- Gravação por diferença (o caminho normal do aplicativo) ----
+//
+// O `saveState` acima substitui o estado inteiro: apaga cada tabela e regrava
+// o que o navegador mandou. Isso faz o último a salvar apagar o trabalho de
+// quem salvou antes — a foto que um usuário acabou de anexar, o usuário que
+// outro acabou de cadastrar. Era a causa de registros "sumindo".
+//
+// Aqui o navegador manda só o que mudou na sessão dele: as linhas a gravar e
+// os ids a remover. O que ele não citou não é tocado, então duas pessoas
+// trabalhando ao mesmo tempo não se apagam.
+function tabelaPorNome(nome) {
+  return ARRAY_TABLES.find((t) => t.name === nome)
+}
+
+export async function mergeState(delta) {
+  const aplicado = {}
+  await withTx(async (client) => {
+    // Sequências: cada contador só anda para a frente. Um navegador com a
+    // página aberta há horas não pode fazer a numeração retroceder e repetir
+    // um número de pedido já usado.
+    if (delta.seq && typeof delta.seq === 'object') {
+      const campos = ['ped', 'cot', 'forn', 'prod', 'rev', 'ctr', 'nf']
+      const atual = (await client.query('SELECT * FROM app_seq WHERE id = 1')).rows[0]
+      const vals = campos.map((c) => Math.max(Number(delta.seq[c]) || 1, (atual && Number(atual[c])) || 1))
+      await client.query(
+        `INSERT INTO app_seq (id, ped, cot, forn, prod, rev, ctr, nf)
+         VALUES (1, $1, $2, $3, $4, $5, $6, $7)
+         ON CONFLICT (id) DO UPDATE SET
+           ped = EXCLUDED.ped, cot = EXCLUDED.cot, forn = EXCLUDED.forn,
+           prod = EXCLUDED.prod, rev = EXCLUDED.rev, ctr = EXCLUDED.ctr, nf = EXCLUDED.nf`,
+        vals
+      )
+    }
+
+    for (const [nome, mudanca] of Object.entries(delta.colecoes || {})) {
+      const t = tabelaPorNome(nome)
+      if (!t || !mudanca || typeof mudanca !== 'object') continue
+      let gravar = Array.isArray(mudanca.gravar) ? mudanca.gravar : []
+      const remover = Array.isArray(mudanca.remover) ? mudanca.remover : []
+
+      // Credenciais continuam sendo assunto do servidor, como no saveState.
+      if (nome === 'usuarios' && gravar.length) {
+        const ids = gravar.map((u) => u.id)
+        const atuais = new Map((await client.query(
+          `SELECT id, data FROM usuarios WHERE id = ANY($1::int[])`, [ids])).rows
+          .map((r) => [String(r.id), r.data || {}]))
+        gravar = gravar.map((u) => {
+          const antigo = atuais.get(String(u.id)) || {}
+          const novo = { ...u }
+          for (const k of CAMPOS_SECRETOS) delete novo[k]
+          delete novo.temSenha; delete novo.bloqueadoAte
+          if (antigo.senhaHash) novo.senhaHash = antigo.senhaHash
+          if (antigo.bloqLogin) novo.bloqLogin = antigo.bloqLogin
+          novo.trocarSenha = antigo.senhaHash ? !!antigo.trocarSenha : true
+          return novo
+        })
+      }
+
+      if (remover.length) {
+        await client.query(`DELETE FROM ${nome} WHERE id = ANY($1::${t.idSql || 'int'}[])`, [remover])
+      }
+      if (gravar.length) {
+        // `ord` mantém a ordem do array como o aplicativo a usa. Linha já
+        // existente conserva a sua; linha nova entra no fim.
+        const ordAtual = new Map((await client.query(`SELECT id, ord FROM ${nome}`)).rows
+          .map((r) => [String(r.id), r.ord]))
+        let proximo = ordAtual.size ? Math.max(...ordAtual.values()) + 1 : 0
+        const cols = t.columns
+        const set = cols.filter((c) => c !== 'id').map((c) => `${c} = EXCLUDED.${c}`).join(', ')
+        const sql = `${insertSql(nome, cols)} ON CONFLICT (id) DO UPDATE SET ${set}`
+        for (const item of gravar) {
+          const ord = ordAtual.has(String(item.id)) ? ordAtual.get(String(item.id)) : proximo++
+          await client.query(sql, t.row(item, ord))
+        }
+      }
+      aplicado[nome] = { gravadas: gravar.length, removidas: remover.length }
+    }
+
+    // Pagamentos: mapa por chave, mesma regra.
+    if (delta.pagamentos && typeof delta.pagamentos === 'object') {
+      const { gravar = {}, remover = [] } = delta.pagamentos
+      if (remover.length) await client.query('DELETE FROM pagamentos WHERE chave = ANY($1::text[])', [remover])
+      const sql = `${insertSql('pagamentos', ['chave', 'status', 'valor', 'data'])}
+        ON CONFLICT (chave) DO UPDATE SET status = EXCLUDED.status, valor = EXCLUDED.valor, data = EXCLUDED.data`
+      for (const [chave, v] of Object.entries(gravar)) {
+        await client.query(sql, [chave, v && v.status, v && v.valor != null ? v.valor : null, v])
+      }
+      aplicado.pagamentos = { gravadas: Object.keys(gravar).length, removidas: remover.length }
+    }
+
+    // Auditoria só cresce, e `ord` menor é mais recente: entrada nova recebe
+    // um ord abaixo do menor que existe, sem renumerar o histórico inteiro.
+    if (Array.isArray(delta.auditoria) && delta.auditoria.length) {
+      const min = (await client.query('SELECT COALESCE(MIN(ord), 0) AS n FROM auditoria')).rows[0].n
+      const sql = insertSql('auditoria', ['ord', 'quando', 'usuario', 'acao', 'detalhe', 'data'])
+      let ord = Number(min) - 1
+      // o cliente manda da mais recente para a mais antiga
+      for (const a of delta.auditoria) {
+        await client.query(sql, [ord--, a.quando, a.usuario, a.acao, a.detalhe, a])
+      }
+      aplicado.auditoria = { gravadas: delta.auditoria.length, removidas: 0 }
+    }
+
+    for (const [chave, tabela] of [['configEmail', 'config_email'], ['configPlataforma', 'config_plataforma']]) {
+      if (delta[chave] && typeof delta[chave] === 'object') {
+        await client.query(
+          `INSERT INTO ${tabela} (id, data) VALUES (1, $1) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data`,
+          [delta[chave]]
+        )
+        aplicado[chave] = { gravadas: 1, removidas: 0 }
+      }
+    }
+  })
+  return aplicado
 }
 
 // Configuração de e-mail atual (usada pelo envio via SMTP quando o cliente não

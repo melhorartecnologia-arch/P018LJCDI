@@ -52,9 +52,8 @@ input::placeholder,textarea::placeholder{color:#b0a795}
   <div data-screen-label="Login" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#f7f4ee 0%,#efe9dc 100%);padding:24px;box-sizing:border-box">
     <div style="width:420px;max-width:94vw">
       <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:22px">
-        <div style="width:58px;height:58px;border-radius:14px;background:linear-gradient(135deg,#cfa055,#B38335 55%,#8a6428);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-weight:700;font-size:24px;color:#fff;box-shadow:0 10px 26px rgba(179,131,53,.35)">CI</div>
-        <div style="font-family:'Cinzel',serif;font-weight:700;font-size:19px;letter-spacing:.1em;color:#272525;margin-top:13px">CIDADE IMPERIAL</div>
-        <div style="font-size:12px;color:#a89f90;letter-spacing:.08em;margin-top:3px">PLATAFORMA DA LOJA · ACESSO POR PERFIL</div>
+        <img src="img/logo-bravva.png" alt="BRAVVA" style="width:208px;max-width:70vw;height:auto;display:block;border-radius:16px;box-shadow:0 10px 26px rgba(39,37,37,.18)">
+        <div style="font-size:12px;color:#a89f90;letter-spacing:.08em;margin-top:13px">PLATAFORMA DA LOJA · ACESSO POR PERFIL</div>
       </div>
       <div style="background:#fff;border:1px solid #eae3d6;border-radius:16px;padding:24px 26px;box-shadow:0 14px 40px rgba(39,37,37,.08)">
         <sc-if value="{{semTroca}}" hint-placeholder-val="{{true}}">
@@ -103,9 +102,9 @@ input::placeholder,textarea::placeholder{color:#b0a795}
 
   <div style="height:60px;flex:none;background:#ffffff;border-bottom:1px solid #eae3d6;display:flex;align-items:center;gap:16px;padding:0 20px;z-index:10">
     <div style="display:flex;align-items:center;gap:11px;min-width:225px">
-      <div style="width:37px;height:37px;border-radius:9px;background:linear-gradient(135deg,#cfa055,#B38335 55%,#8a6428);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-weight:700;font-size:15px;color:#fff;flex:none">CI</div>
+      <img src="img/logo-bravva-selo.png" alt="BRAVVA" style="width:37px;height:37px;border-radius:9px;flex:none;display:block">
       <div>
-        <div style="font-family:'Cinzel',serif;font-weight:700;font-size:14px;letter-spacing:.08em;color:#272525;white-space:nowrap">CIDADE IMPERIAL</div>
+        <div style="font-family:'Cinzel',serif;font-weight:700;font-size:14px;letter-spacing:.14em;color:#272525;white-space:nowrap">BRAVVA</div>
         <div style="font-size:10px;color:#a89f90;letter-spacing:.09em;margin-top:1px">PLATAFORMA DA LOJA</div>
       </div>
     </div>
@@ -514,6 +513,13 @@ input::placeholder,textarea::placeholder{color:#b0a795}
               <div onClick="{{pd.diretoFn}}" style="text-align:center;background:#272525;color:#fff;border-radius:9px;padding:10px 0;font-size:13px;font-weight:600;cursor:pointer" style-hover="background:#3d3a3a">Envio direto a um fornecedor…</div>
               <div onClick="{{pd.cotarFn}}" style="text-align:center;background:#B38335;color:#fff;border-radius:9px;padding:10px 0;font-size:13px;font-weight:600;cursor:pointer" style-hover="background:#9a6f2b">Abrir cotação…</div>
             </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{pd.podeRoyNeg}}" hint-placeholder-val="{{false}}">
+          <div style="background:#fff;border:1px solid {{pd.royBd}};border-radius:12px;padding:16px 18px;margin-top:12px">
+            <div style="font-size:14px;font-weight:700;margin-bottom:4px">Royalty desta venda</div>
+            <div style="font-size:12.5px;color:#8a8378;line-height:1.55;margin-bottom:12px">{{pd.royTxt}}</div>
+            <div onClick="{{pd.royNegFn}}" style="text-align:center;border:1px solid #d9c193;background:#faf5e9;color:#8f682a;border-radius:9px;padding:9px 0;font-size:12.5px;font-weight:700;cursor:pointer" style-hover="background:#f5ebd2">{{pd.royBtn}}</div>
           </div>
         </sc-if>
       </div>
@@ -2850,13 +2856,15 @@ input::placeholder,textarea::placeholder{color:#b0a795}
           <div style="font-size:12px;color:#8a8378">{{p.catNome}}</div>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-top:9px">
             <div style="font-size:12px;font-weight:600;color:#a89f90" title="O valor é definido pela Loja após a análise/negociação do pedido">Valor sob negociação</div>
-            <div style="display:flex;align-items:center;gap:8px">
+            <sc-if value="{{podePedCriar}}" hint-placeholder-val="{{true}}">
+            <div style="display:flex;align-items:center;gap:7px">
               <sc-if value="{{p.temQtd}}" hint-placeholder-val="{{false}}">
-                <div onClick="{{p.sub}}" style="width:30px;height:30px;border:1px solid #e5ddcd;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:#8f682a;font-weight:700" style-hover="background:#f7f3ea">−</div>
-                <div style="min-width:20px;text-align:center;font-size:14px;font-weight:700">{{p.qtd}}</div>
+                <div onClick="{{p.sub}}" title="Diminuir" style="width:30px;height:30px;border:1px solid #e5ddcd;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:#8f682a;font-weight:700;flex:none" style-hover="background:#f7f3ea">−</div>
               </sc-if>
-              <sc-if value="{{podePedCriar}}" hint-placeholder-val="{{true}}"><div onClick="{{p.add}}" style="width:30px;height:30px;background:#B38335;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:#fff;font-weight:700" style-hover="background:#9a6f2b">+</div></sc-if>
+              <input value="{{p.qtd}}" onChange="{{p.setQtd}}" inputmode="numeric" placeholder="0" title="Digite a quantidade" style="width:52px;box-sizing:border-box;text-align:center;padding:6px 4px;border:1px solid #e5ddcd;border-radius:8px;font:inherit;font-size:14px;font-weight:700;color:#272525;background:#fff;outline:none">
+              <div onClick="{{p.add}}" title="Aumentar" style="width:30px;height:30px;background:#B38335;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:#fff;font-weight:700;flex:none" style-hover="background:#9a6f2b">+</div>
             </div>
+            </sc-if>
           </div>
         </div>
       </sc-for>
@@ -3371,6 +3379,25 @@ input::placeholder,textarea::placeholder{color:#b0a795}
       <div style="display:flex;justify-content:flex-end;gap:9px;margin-top:18px">
         <div onClick="{{mClose}}" style="border:1px solid #ddd5c7;border-radius:8px;padding:9px 15px;font-size:13px;font-weight:600;cursor:pointer;color:#6b6459" style-hover="background:#f7f3ea">Cancelar</div>
         <div onClick="{{salvarContrato}}" style="background:#B38335;color:#fff;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer" style-hover="background:#9a6f2b">Salvar contrato</div>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{mRoyNeg}}" hint-placeholder-val="{{false}}">
+  <div style="position:fixed;inset:0;background:rgba(39,37,37,.45);display:flex;align-items:center;justify-content:center;z-index:50">
+    <div style="background:#fff;border-radius:14px;width:460px;max-width:92vw;padding:22px 24px;box-shadow:0 18px 50px rgba(39,37,37,.25)">
+      <div style="font-size:16px;font-weight:700">Royalty negociado — {{royNegInfo.pedidoId}}</div>
+      <div style="font-size:12.5px;color:#8a8378;margin-top:2px">{{royNegInfo.sub}}</div>
+      <div style="background:#faf7f0;border:1px solid #e8e1d2;border-radius:10px;padding:11px 13px;font-size:12px;color:#6b6459;line-height:1.55;margin-top:13px">O percentual informado aqui vale <b>só para esta venda</b> e prevalece sobre o contrato do fornecedor. O faturamento já registrado deste pedido é recalculado na hora. Deixe em branco para a venda voltar a seguir o contrato.</div>
+      <div style="font-size:12px;font-weight:600;color:#6b6459;margin:14px 0 5px">Percentual negociado (%) <span style="font-weight:400;color:#a89f90">— em branco: segue o contrato</span></div>
+      <input value="{{form.pct}}" onChange="{{fxRoyNegPct}}" placeholder="{{royNegInfo.ph}}" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid #ddd5c7;border-radius:8px;font:inherit;font-size:13.5px;background:#fff;outline:none;color:#272525">
+      <div style="font-size:12px;font-weight:600;color:#6b6459;margin:12px 0 5px">Justificativa da negociação <span style="font-weight:400;color:#a33a2b">— obrigatória</span></div>
+      <textarea value="{{form.motivo}}" onChange="{{fxRoyNegMotivo}}" rows="3" placeholder="Ex.: campanha de volume acordada com o fornecedor para este pedido" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid #ddd5c7;border-radius:8px;font:inherit;font-size:13.5px;background:#fff;outline:none;color:#272525;resize:vertical;line-height:1.5"></textarea>
+      <sc-if value="{{form.erro}}" hint-placeholder-val="{{false}}"><div style="color:#a33a2b;font-size:12.5px;margin-top:11px">{{form.erro}}</div></sc-if>
+      <div style="display:flex;justify-content:flex-end;gap:9px;margin-top:18px">
+        <div onClick="{{mClose}}" style="border:1px solid #ddd5c7;border-radius:8px;padding:9px 15px;font-size:13px;font-weight:600;cursor:pointer;color:#6b6459" style-hover="background:#f7f3ea">Cancelar</div>
+        <div onClick="{{salvarRoyNeg}}" style="background:#B38335;color:#fff;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer" style-hover="background:#9a6f2b">Salvar royalty da venda</div>
       </div>
     </div>
   </div>
@@ -4121,7 +4148,7 @@ input::placeholder,textarea::placeholder{color:#b0a795}
   <div style="position:fixed;inset:0;background:rgba(39,37,37,.45);display:flex;align-items:center;justify-content:center;z-index:50">
     <div style="background:#fff;border-radius:14px;width:560px;max-width:94vw;max-height:88vh;overflow-y:auto;box-shadow:0 18px 50px rgba(39,37,37,.25)">
       <div style="background:#272525;border-radius:14px 14px 0 0;padding:18px 24px;display:flex;align-items:center;gap:12px">
-        <div style="width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,#cfa055,#B38335 55%,#8a6428);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-weight:700;font-size:15px;color:#fff;flex:none">CI</div>
+        <img src="img/logo-bravva-selo.png" alt="BRAVVA" style="width:38px;height:38px;border-radius:9px;flex:none;display:block">
         <div>
           <div style="font-size:13.5px;font-weight:700;color:#fff;letter-spacing:.05em">DOCUMENTO DE COBRANÇA DE ROYALTY</div>
           <div style="font-size:11.5px;color:#c9b78f;margin-top:2px">{{cobInfo.numero}} · Loja Cidade Imperial</div>
@@ -4569,18 +4596,58 @@ class Component extends DCLogic {
   // O servidor é a fonte da verdade, coleção vazia inclusive: se ele devolve
   // zero produtos, é porque não há produtos. Manter os do estado inicial aqui
   // faria o ambiente zerado se reconstituir sozinho na gravação seguinte.
+  // Coleções que são listas de registros com id — gravadas por diferença.
+  _colecoesId=['fornecedores','contratos','produtos','revendas','pedidos','cotacoes','faturamentos','usuarios','inventarios','categorias'];
   _hydrate(){ this._hydrating=true;
     return fetch('/api/state').then(r=>r.ok?r.json():null).then(d=>{ if(d&&typeof d==='object'){ const patch={}; this._persistKeys.forEach(k=>{ if(d[k]!==undefined) patch[k]=d[k]; });
       this.setState(patch);
-      // a assinatura passa a ser a do servidor: a próxima gravação não
-      // ressuscita o que acabou de ser apagado
-      this._lastSig=JSON.stringify(this._persistKeys.reduce((o,k)=>{o[k]=patch[k]!==undefined?patch[k]:(this.state||{})[k];return o;},{})); } })
+      this._marcarBase(patch); } })
       .catch(()=>{}).finally(()=>{ this._hydrating=false; }); }
+  // Retrato do que o servidor já tem, para saber depois o que mudou aqui.
+  _marcarBase(fonte){ const s=fonte||this.state||{}; const b={};
+    this._colecoesId.forEach(k=>{ const m={}; (s[k]||[]).forEach(o=>{ m[String(o.id)]=JSON.stringify(o); }); b[k]=m; });
+    b.pagamentos={}; Object.entries(s.pagamentos||{}).forEach(([c,v])=>{ b.pagamentos[c]=JSON.stringify(v); });
+    b.auditoria=(s.auditoria||[]).length;
+    b.seq=JSON.stringify(s.seq||{});
+    b.configEmail=JSON.stringify(s.configEmail||null);
+    b.configPlataforma=JSON.stringify(s.configPlataforma||null);
+    this._base=b; }
   setState(update,cb){ super.setState(update,cb); if(!this._hydrating) this._schedulePersist(); }
   _schedulePersist(){ clearTimeout(this._persistTimer); this._persistTimer=setTimeout(()=>this._persist(),450); }
-  _persist(){ const s=this.state||{}; const body={}; this._persistKeys.forEach(k=>{ body[k]=s[k]; });
-    const sig=JSON.stringify(body); if(sig===this._lastSig) return; this._lastSig=sig; // só grava se os dados mudaram
-    fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(()=>{}); }
+  // Grava só o que mudou nesta sessão. Mandar o estado inteiro fazia o último
+  // a salvar apagar o que outra pessoa tinha acabado de cadastrar.
+  _persist(){ const s=this.state||{}; if(!this._base) this._marcarBase({});
+    const base=this._base; const delta={colecoes:{}}; let tem=false;
+
+    this._colecoesId.forEach(k=>{ const lista=s[k]||[]; const antes=base[k]||{};
+      const gravar=[]; const vistos={};
+      lista.forEach(o=>{ const id=String(o.id); const txt=JSON.stringify(o); vistos[id]=txt;
+        if(antes[id]!==txt) gravar.push(o); });
+      // o id volta ao tipo original: numérico nos cadastros, texto em PED-/COT-/NF-
+      const remover=Object.keys(antes).filter(id=>vistos[id]===undefined)
+        .map(id=>/^\d+$/.test(id)?+id:id);
+      if(gravar.length||remover.length){ delta.colecoes[k]={gravar,remover}; tem=true; } });
+
+    const pagNovos={}; const pagAntes=base.pagamentos||{};
+    Object.entries(s.pagamentos||{}).forEach(([c,v])=>{ const txt=JSON.stringify(v);
+      if(pagAntes[c]!==txt) pagNovos[c]=v; });
+    const pagRemover=Object.keys(pagAntes).filter(c=>!(c in (s.pagamentos||{})));
+    if(Object.keys(pagNovos).length||pagRemover.length){ delta.pagamentos={gravar:pagNovos,remover:pagRemover}; tem=true; }
+
+    // A trilha só cresce e entra sempre pelo topo: o que passou do tamanho
+    // conhecido é novidade desta sessão.
+    const aud=s.auditoria||[]; const nAntes=base.auditoria||0;
+    if(aud.length>nAntes){ delta.auditoria=aud.slice(0,aud.length-nAntes); tem=true; }
+
+    const seqTxt=JSON.stringify(s.seq||{});
+    if(seqTxt!==base.seq){ delta.seq=s.seq; tem=true; }
+    ['configEmail','configPlataforma'].forEach(k=>{ const txt=JSON.stringify(s[k]||null);
+      if(txt!==base[k]&&s[k]){ delta[k]=s[k]; tem=true; } });
+
+    if(!tem) return;
+    this._marcarBase(s); // o que vai agora passa a ser a base
+    fetch('/api/state/merge',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(delta)}).catch(()=>{}); }
 
   state = {
     logado:false, loginRole:'loja', loginEmail:'', loginSenha:'', loginErro:null,
@@ -6261,6 +6328,91 @@ class Component extends DCLogic {
     const id=this.state.seq.ctr; const numero='CT-2026-00'+id;
     this.setState(s=>({contratos:[...s.contratos,{id,fornecedorId:+f.fornecedorId,numero,royalty:pct,inicio:f.inicio,fim:f.fim,vigente:true,historico:[],diaPagamento:diaPg,gatilho:gat,gatilhoDesc:gatDesc,parcelas:nParc}],seq:{...s.seq,ctr:id+1},modal:null,form:{}}));
     this.audit('Cadastro de contrato',numero+' · royalty '+pct+'%'+(diaPg?' · dia acordado de pagamento: '+diaPg:'')+' · gatilho de pagamento: '+this._gatilhoLabel(gat)+(gatDesc?' — '+gatDesc:'')+(nParc>1?' · royalty em '+nParc+' parcelas mensais':'')); };
+  // ══ Royalty: qual percentual vale, e sobre o quê ════════════════════════
+  //
+  // Três regras, nesta ordem:
+  //   1. royalty negociado para aquela venda, informado pela Loja no pedido —
+  //      prevalece sobre o contrato;
+  //   2. senão, o contrato do fornecedor cuja VIGÊNCIA cobre a data da
+  //      transação (não o contrato "atual": uma nota de junho é regida pelo
+  //      contrato que valia em junho);
+  //   3. sem contrato na data, não há royalty.
+  _ctrNaData(fid,dataBR){ const d=this._parseData(dataBR); if(!d) return null;
+    const cs=(this.state.contratos||[]).filter(c=>c.fornecedorId===fid);
+    const dentro=cs.filter(c=>{ const i=this._parseData(c.inicio), f=this._parseData(c.fim);
+      return i&&f&&d>=i&&d<=f; });
+    if(dentro.length) return dentro.sort((a,b)=>this._parseData(b.inicio)-this._parseData(a.inicio))[0];
+    return null; }
+  // Royalty negociado de uma venda (pedido), informado pela Loja.
+  _royNeg(pedidoId){ const p=(this.state.pedidos||[]).find(x=>x.id===pedidoId);
+    return (p&&p.royaltyNeg&&p.royaltyNeg.pct!=null)?p.royaltyNeg:null; }
+  // Percentual + de onde ele veio, para a tela poder explicar.
+  _royalty(fid,dataBR,pedidoId){
+    const neg=pedidoId?this._royNeg(pedidoId):null;
+    if(neg) return {pct:neg.pct,origem:'negociado',rotulo:'negociado nesta venda',contratoId:null,motivo:neg.motivo||''};
+    const c=this._ctrNaData(fid,dataBR);
+    if(c) return {pct:c.royalty,origem:'contrato',rotulo:'contrato '+(c.numero||''),contratoId:c.id,motivo:''};
+    return {pct:0,origem:'sem_contrato',rotulo:'sem contrato vigente na data',contratoId:null,motivo:''}; }
+  // Reprocessa as transações de um contrato depois que o percentual muda.
+  // O que foi negociado por venda não entra: ele vale justamente por ser
+  // exceção ao contrato.
+  _reprocessarContrato(ctr,pctNovo,motivo){
+    const dentro=f=>{ const d=this._parseData(f.data), i=this._parseData(ctr.inicio), fim=this._parseData(ctr.fim);
+      return d&&i&&fim&&d>=i&&d<=fim; };
+    const alvo=(this.state.faturamentos||[]).filter(f=>f.fornecedorId===ctr.fornecedorId
+      &&!f.porLoja&&dentro(f)&&f.royaltyOrigem!=='negociado');
+    if(!alvo.length) return {n:0,delta:0,pagos:[]};
+    const quando=this.ts(), quem=this.userName();
+    let delta=0; const pagos=[];
+    const ids=new Set(alvo.map(f=>f.id));
+    this.setState(s=>({faturamentos:s.faturamentos.map(f=>{ if(!ids.has(f.id)) return f;
+      const antes=f.royaltyValor||0; const novo=Math.round(f.valor*pctNovo)/100;
+      delta+=novo-antes;
+      return {...f,royaltyPct:pctNovo,royaltyValor:novo,royaltyOrigem:'contrato',royaltyContratoId:ctr.id,
+        royaltyHist:[...(f.royaltyHist||[]),{quando,usuario:quem,de:f.royaltyPct,para:pctNovo,
+          deValor:antes,paraValor:novo,motivo:motivo||'alteração do percentual do contrato '+(ctr.numero||'')}]}; })}));
+    // competências já quitadas ficam com diferença a acertar — não se apaga
+    // pagamento recebido, avisa-se.
+    alvo.forEach(f=>{ const pg=(this.state.pagamentos||{})[f.competencia+'-'+f.fornecedorId];
+      if(pg&&(pg.status==='pago'||pg.quitadoEm)&&!pagos.includes(f.competencia)) pagos.push(f.competencia); });
+    return {n:alvo.length,delta:Math.round(delta*100)/100,pagos}; }
+  // ── Royalty negociado por venda (ação da Loja no pedido) ────────────────
+  abrirRoyNeg(pedidoId){ this._arn=this._arn||{}; if(!this._arn[pedidoId]) this._arn[pedidoId]=()=>{
+    if(!this.pode('cadastros.fornecedores')) return this.negado('Você não tem permissão para negociar royalty.','cadastros.fornecedores');
+    const p=(this.state.pedidos||[]).find(x=>x.id===pedidoId)||{}; const n=p.royaltyNeg||{};
+    this.setState({modal:'royneg',form:{pedidoId,pct:n.pct!=null?String(n.pct).replace('.',','):'',motivo:n.motivo||''}}); };
+    return this._arn[pedidoId]; }
+  salvarRoyNeg=()=>{ if(!this.pode('cadastros.fornecedores')) return this.negado('Você não tem permissão para negociar royalty.','cadastros.fornecedores');
+    const f=this.state.form; const pid=f.pedidoId; const bruto=String(f.pct||'').trim();
+    const motivo=String(f.motivo||'').trim();
+    if(bruto!==''){ const pct=this.num(bruto);
+      if(!(pct>=0&&pct<=100)) return this.err('Percentual inválido: informe de 0 a 100.');
+      if(!motivo) return this.err('Descreva a negociação — ela prevalece sobre o contrato e precisa ficar justificada.');
+      this.setState(s=>({pedidos:s.pedidos.map(p=>p.id!==pid?p:{...p,
+        royaltyNeg:{pct,motivo,usuario:this.userName(),quando:this.ts()},
+        trilha:[...(p.trilha||[]),this.tr('Royalty negociado para esta venda: '+String(pct).replace('.',',')+'% — '+motivo)]}),modal:null,form:{}}));
+      this.audit('Royalty negociado por venda',pid+' · '+String(pct).replace('.',',')+'% · '+motivo);
+      this._reaplicarNeg(pid,pct,motivo);
+      this.toast('Royalty desta venda: '+String(pct).replace('.',',')+'%.','ok');
+    } else {
+      this.setState(s=>({pedidos:s.pedidos.map(p=>p.id!==pid?p:{...p,royaltyNeg:null,
+        trilha:[...(p.trilha||[]),this.tr('Royalty negociado removido — a venda volta a seguir o contrato')]}),modal:null,form:{}}));
+      this.audit('Royalty negociado removido',pid+' — a venda volta a seguir o contrato');
+      this._reaplicarNeg(pid,null,'');
+      this.toast('Esta venda voltou a seguir o contrato.','ok'); } };
+  // Faturamento já registrado desta venda acompanha a negociação.
+  _reaplicarNeg(pid,pct,motivo){ const quando=this.ts(), quem=this.userName();
+    this.setState(s=>({faturamentos:s.faturamentos.map(f=>{ if(f.pedidoId!==pid||f.porLoja) return f;
+      const r=pct!=null?{pct,origem:'negociado',contratoId:null}
+        :(()=>{ const c=this._ctrNaData(f.fornecedorId,f.data);
+            return {pct:c?c.royalty:0,origem:c?'contrato':'sem_contrato',contratoId:c?c.id:null}; })();
+      if(r.pct===f.royaltyPct&&(f.royaltyOrigem||'contrato')===r.origem) return f;
+      const novo=Math.round(f.valor*r.pct)/100;
+      return {...f,royaltyPct:r.pct,royaltyValor:novo,royaltyOrigem:r.origem,royaltyContratoId:r.contratoId,
+        royaltyHist:[...(f.royaltyHist||[]),{quando,usuario:quem,de:f.royaltyPct,para:r.pct,
+          deValor:f.royaltyValor,paraValor:novo,
+          motivo:pct!=null?('royalty negociado nesta venda'+(motivo?' — '+motivo:'')):'negociação removida — voltou ao contrato'}]}; })})); }
+
   salvarRoyalty=()=>{ if(!this.pode('cadastros.fornecedores')) return this.negado('Você não tem permissão para alterar royalties.','cadastros.fornecedores'); const f=this.state.form; const pct=this.num(f.royalty); if(!pct) return this.err('Informe o novo percentual.');
     const c=this.state.contratos.find(x=>x.id===f.contratoId);
     const diaPg=String(f.diaPag||'').trim()?parseInt(String(f.diaPag).replace(/\D/g,''),10):null;
@@ -6277,7 +6429,20 @@ class Component extends DCLogic {
       ...(mudouDia?[{data:this.hoje(),de:'dia de pagamento '+(x.diaPagamento||'—'),para:'dia '+(diaPg||'—'),usuario:this.userName()}]:[]),
       ...(mudouGat?[{data:this.hoje(),de:'gatilho de pagamento: '+this._gatilhoLabel(x.gatilho||'nf'),para:this._gatilhoLabel(gat)+(gatDesc?' — '+gatDesc:''),usuario:this.userName()}]:[]),
       ...(mudouParc?[{data:this.hoje(),de:'parcelamento '+(x.parcelas||1)+'×',para:nParc+'× mensais',usuario:this.userName()}]:[])]}:x),modal:null,form:{}}));
-    this.audit('Alteração de contrato de royalty',c.numero+' → '+pct+'%'+(mudouDia?' · dia acordado de pagamento: '+(c.diaPagamento||'—')+' → '+(diaPg||'—'):'')+(mudouGat?' · gatilho de pagamento: '+this._gatilhoLabel(c.gatilho||'nf')+' → '+this._gatilhoLabel(gat)+(gatDesc?' — '+gatDesc:''):'')+(mudouParc?' · parcelamento: '+(c.parcelas||1)+'× → '+nParc+'× mensais':'')); };
+    this.audit('Alteração de contrato de royalty',c.numero+' → '+pct+'%'+(mudouDia?' · dia acordado de pagamento: '+(c.diaPagamento||'—')+' → '+(diaPg||'—'):'')+(mudouGat?' · gatilho de pagamento: '+this._gatilhoLabel(c.gatilho||'nf')+' → '+this._gatilhoLabel(gat)+(gatDesc?' — '+gatDesc:''):'')+(mudouParc?' · parcelamento: '+(c.parcelas||1)+'× → '+nParc+'× mensais':''));
+    // O percentual vale para a vigência inteira: mudou, reprocessa tudo o que
+    // foi faturado dentro dela. Sem isso o contrato diria uma coisa e as notas
+    // já registradas continuariam dizendo outra.
+    if(pct!==c.royalty){
+      const r=this._reprocessarContrato(c,pct,'alteração do percentual do contrato '+(c.numero||'')+' de '+String(c.royalty).replace('.',',')+'% para '+String(pct).replace('.',',')+'%');
+      if(r.n){
+        this.audit('Reprocessamento de royalty por alteração de contrato',
+          c.numero+' · vigência '+c.inicio+'–'+c.fim+' · '+r.n+' faturamento(s) recalculado(s) · diferença '+this.fmt(r.delta)
+          +(r.pagos.length?' · ATENÇÃO: competência(s) já quitada(s): '+r.pagos.join(', '):''));
+        this.toast(r.n+' faturamento(s) da vigência recalculado(s) — diferença de '+this.fmt(r.delta)
+          +(r.pagos.length?'. Competência(s) já quitada(s): '+r.pagos.join(', ')+' — acerte a diferença.':'.'),
+          r.pagos.length?'erro':'ok');
+      } else this.toast('Percentual alterado. Não havia faturamento dentro da vigência para recalcular.','ok'); } };
   // Último preço registrado no histórico do produto: considera a última alteração de
   // preço (precoHist) e o último preço praticado em pedidos (precoNeg quando houver
   // negociação em cotação, senão o preço unitário do item). Em empate de data, a
@@ -7535,7 +7700,7 @@ class Component extends DCLogic {
       +'*{margin:0;padding:0;box-sizing:border-box}'
       +'body{font-family:Arial,Helvetica,sans-serif;color:#272525;font-size:10px;line-height:1.45}'
       +'.cab{display:flex;align-items:flex-start;gap:12px;border-bottom:2px solid #B38335;padding-bottom:10px;margin-bottom:12px}'
-      +'.logo{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#cfa055,#B38335 60%,#8a6428);color:#fff;font-family:Georgia,serif;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}'
+      +'.logo{width:42px;height:42px;border-radius:10px;display:block;flex:none}'
       +'.marca{font-family:Georgia,serif;font-weight:700;font-size:13px;letter-spacing:.1em}'
       +'.marca small{display:block;font-family:Arial;font-size:8px;letter-spacing:.14em;color:#8a8378;font-weight:400;margin-top:2px}'
       +'.tit{margin-left:auto;text-align:right}'
@@ -7571,7 +7736,7 @@ class Component extends DCLogic {
       +'.lst{margin-left:14px}.lst li{margin:2px 0}'
       +'.rod{position:fixed;bottom:-11mm;left:0;right:0;font-size:7.5px;color:#a89f90;border-top:1px solid #eae3d6;padding-top:3px;display:flex;justify-content:space-between}'
       +'</style></head><body>'
-      +'<div class="cab"><div class="logo">CI</div>'
+      +'<div class="cab"><img class="logo" src="'+this._pdfUrl('img/logo-bravva-selo.png')+'" alt="BRAVVA">'
       +'<div><div class="marca">CIDADE IMPERIAL<small>PLATAFORMA DA LOJA</small></div></div>'
       +'<div class="tit"><b>Pedido '+E(p.id)+'</b>'
       +'<span class="st">'+E(ch.stLabel)+' · etapa '+etapa+'/'+this.ETAPAS_PED.length+'</span>'
@@ -8649,7 +8814,10 @@ class Component extends DCLogic {
     const cotRef=(meus.find(i=>i.cotacaoId)||{}).cotacaoId||null;
     // O estoque próprio da Loja não gera royalty: royalty é o que o fornecedor
     // paga à Loja, e aqui a Loja é a própria vendedora.
-    const ctr=ehLoja?null:this.state.contratos.find(c=>c.fornecedorId===fid&&c.vigente); const pct=ctr?ctr.royalty:0;
+    // percentual pela data da transação, com a negociação da venda por cima
+    const _roy=ehLoja?{pct:0,origem:'loja',contratoId:null,rotulo:'estoque próprio da Loja'}
+      :this._royalty(fid,this.hoje(),pid);
+    const ctr=_roy.contratoId?this.state.contratos.find(c=>c.id===_roy.contratoId):null; const pct=_roy.pct;
     const forn=ehLoja?{nome:this.LOJA_NOME,cnpj:''}:(this.state.fornecedores.find(x=>x.id===fid)||{}); const rev=this.state.revendas.find(x=>x.id===ped.revendaId)||{};
     const analiseOn=!!(this.state.configPlataforma&&this.state.configPlataforma.analiseFiscalIA);
     this.setState(s=>({form:{...s.form,fatBusy:true,erro:null}}));
@@ -8677,7 +8845,7 @@ class Component extends DCLogic {
         anexosExtras.push({id:up2.id,nome:a.nome,tipoDoc:a.tipoDoc,quando:this.ts(),autor:this.userName()}); } }
       catch(e3){ this.setState(s=>({form:{...s.form,fatBusy:false,erro:e3.message||'Falha ao enviar os anexos adicionais.'}})); return; } }
     const n=this.state.seq.nf; const nf='NF-'+n; const comp=this.compAtual();
-    this.setState(s=>({faturamentos:[{id:nf,pedidoId:pid,fornecedorId:fid,porLoja:ehLoja,revendaId:ped.revendaId,cotacaoId:cotRef,valor,data:this.hoje(),competencia:comp,royaltyPct:pct,royaltyValor:Math.round(valor*pct)/100,anexoId,anexoNome:f.anexoNome||null,anexosExtras,analise},...s.faturamentos],seq:{...s.seq,nf:n+1},modal:null,form:{}}));
+    this.setState(s=>({faturamentos:[{id:nf,pedidoId:pid,fornecedorId:fid,porLoja:ehLoja,revendaId:ped.revendaId,cotacaoId:cotRef,valor,data:this.hoje(),competencia:comp,royaltyPct:pct,royaltyValor:Math.round(valor*pct)/100,royaltyOrigem:_roy.origem,royaltyContratoId:_roy.contratoId,anexoId,anexoNome:f.anexoNome||null,anexosExtras,analise},...s.faturamentos],seq:{...s.seq,nf:n+1},modal:null,form:{}}));
     this.updPed(pid,p=>{p.itens=p.itens.map(i=>i.st==='direto'&&(ehLoja?!!i.porLoja:i.fornecedorId===fid)?{...i,st:'faturado'}:i);
       p.trilha.push(this.tr('Faturado ('+nf+') diretamente à revenda '+(ehLoja?'pelo estoque próprio da Loja ':'')+'— '+this.fmt(valor)+' ('+meus.length+' item(ns))'+(analise?' · documento fiscal validado pela análise ('+analise.engine+')':' · documento fiscal anexado')));return p;});
     if(regRast) this._gravarRastreio(pid,regRast);
@@ -8889,6 +9057,15 @@ class Component extends DCLogic {
     this.notificar('royalty_pagamento',this._fornEmail(_fidP),{competencia:chave.split('-')[0],fornecedorNome:this._fornNome(_fidP),valor:this.fmt(valor),data:f.dataPg,comprovante:(arq.comprovanteNome||pgAnt.comprovanteNome||f.comprovante||'—')}); };
 
   addCart(id){ this._ac=this._ac||{}; if(!this._ac[id]) this._ac[id]=()=>this.setState(s=>({cart:{...s.cart,[id]:(s.cart[id]||0)+1}})); return this._ac[id]; }
+  // Quantidade digitada direto no cartão: para pedir 120 unidades ninguém
+  // deveria clicar 120 vezes no "+". Aceita só dígito; vazio ou 0 tira o item.
+  setCartQtd(id){ this._scq=this._scq||{}; if(!this._scq[id]) this._scq[id]=e=>{
+    const bruto=String(e.target.value||'').replace(/\D/g,'').slice(0,5);
+    this.setState(s=>{ const c={...s.cart};
+      const q=bruto===''?0:parseInt(bruto,10);
+      if(q>0) c[id]=q; else delete c[id];
+      return {cart:c,cartDigitando:{...(s.cartDigitando||{}),[id]:bruto}}; }); };
+    return this._scq[id]; }
   subCart(id){ this._sb=this._sb||{}; if(!this._sb[id]) this._sb[id]=()=>this.setState(s=>{ const q=(s.cart[id]||0)-1; const c={...s.cart}; if(q<=0)delete c[id]; else c[id]=q; return {cart:c}; }); return this._sb[id]; }
   enviarPedido=()=>{ if(!this.pode('pedidos.criar')) return;
     if(this.role==='revenda'&&this.state.revGrupo) return this.toast('A visão consolidada do grupo é somente consulta — selecione uma revenda no seletor de contexto para criar pedidos.');
@@ -9197,9 +9374,17 @@ class Component extends DCLogic {
     this.setState(s=>({usuarios:s.usuarios.map(x=>x.id===uid?{...x,permissoes:{}}:x)}));
     this.audit('Permissões restauradas ao padrão do perfil',u?u.nome:String(uid)); }; return this._rpm[uid]; }
 
+  // Ordem alfabética de verdade: ignora maiúscula e acento, como o usuário lê.
+  _porNome=(a,b)=>String((a&&a.nome)||'').localeCompare(String((b&&b.nome)||''),'pt-BR',{sensitivity:'base'});
   renderVals(){
     this._checaBloqueioSessao();
-    const S=this.state, role=this.role, scr=this.scr;
+    const _S=this.state;
+    // Fornecedores e revendas entram ordenados por nome em QUALQUER lista da
+    // plataforma: tudo o que as telas montam sai daqui.
+    const S={..._S,
+      fornecedores:[...(_S.fornecedores||[])].sort(this._porNome),
+      revendas:[...(_S.revendas||[])].sort(this._porNome)};
+    const role=this.role, scr=this.scr;
     const PEDS=this.state.pedidos.map(p=>({...p,status:this.pedStatus(p),total:this.pedTotal(p)}));
     const F=id=>S.fornecedores.find(x=>x.id===id)||{nome:'—'};
     const R=id=>S.revendas.find(x=>x.id===id)||{nome:'—'};
@@ -9535,6 +9720,17 @@ class Component extends DCLogic {
           diretoFn:this.open('direto',{pedidoId:p.id,fornecedorId:'',sel:aprIdx}),
           cotarFn:this.open('cotacao',{pedidoId:p.id,convidados:[],prazo:'',sel:aprIdx}),
           estoqueFn:this.abrirEstoque(p.id),
+          // royalty negociado por venda — exceção ao contrato, informada pela Loja
+          ...(()=>{ const n=p.royaltyNeg; const fid0=(p.itens.find(i=>i.fornecedorId)||{}).fornecedorId;
+            const ctr0=fid0?this._ctrNaData(fid0,p.data||this.hoje()):null;
+            return {podeRoyNeg:isLoja&&this.pode('cadastros.fornecedores'),
+              royNegFn:this.abrirRoyNeg(p.id),
+              royBd:n?'#e6cf9e':'#eae3d6',
+              royBtn:n?'Alterar ou remover a negociação…':'Negociar royalty desta venda…',
+              royTxt:n
+                ?('Negociado: '+String(n.pct).replace('.',',')+'% — '+(n.motivo||'')+' · '+n.usuario+' em '+n.quando+'. Prevalece sobre o contrato.')
+                :(ctr0?('Segue o contrato '+(ctr0.numero||'')+' ('+String(ctr0.royalty).replace('.',',')+'%), vigente de '+ctr0.inicio+' a '+ctr0.fim+'.')
+                      :'Sem contrato vigente na data deste pedido — sem royalty até que haja um, ou até que você negocie um percentual para esta venda.')}; })(),
           anexosAtend:(p.anexosAtend||[]).map(a=>({nome:a.nome,url:'/api/anexos/'+a.id,quando:a.quando,autor:a.autor})),
           temAnexosAtend:!!(p.anexosAtend&&p.anexosAtend.length),
           voltar:this.go('ped')}; } }
@@ -10207,7 +10403,8 @@ class Component extends DCLogic {
         foto:fotos[idx],temVarias:fotos.length>1,verGrande:this.verFoto(p.id),
         dots:fotos.map((_,i)=>({bg:i===idx?'#B38335':'rgba(255,255,255,.85)'})),
         next:this.fotoNav(p.id,fotos.length,1),prev:this.fotoNav(p.id,fotos.length,-1),
-        qtd:String(S.cart[p.id]||0),temQtd:!!S.cart[p.id],add:this.addCart(p.id),sub:this.subCart(p.id)};});
+        qtd:(S.cartDigitando&&S.cartDigitando[p.id]!==undefined&&!S.cart[p.id])?S.cartDigitando[p.id]:String(S.cart[p.id]||''),
+        temQtd:!!S.cart[p.id],add:this.addCart(p.id),sub:this.subCart(p.id),setQtd:this.setCartQtd(p.id)};});
     const cartIds=Object.keys(S.cart);
     const cartCount=cartIds.reduce((a,k)=>a+S.cart[k],0);
     const cartTotal=cartIds.reduce((a,k)=>a+S.cart[k]*(P(+k).preco||0),0);
@@ -10832,6 +11029,15 @@ class Component extends DCLogic {
       setAnexoFat:this.setAnexoFat,fatAnexoNome:S.form.anexoNome||'',temFatAnexo:!!S.form.anexoB64,
       fatBusy:!!S.form.fatBusy,fatNaoBusy:!S.form.fatBusy,fatBtnBg:S.form.fatBusy?'#c9b78f':'#B38335',
       fatAnaliseOn:!!(S.configPlataforma&&S.configPlataforma.analiseFiscalIA),
+      mRoyNeg:M==='royneg',salvarRoyNeg:this.salvarRoyNeg,
+      fxRoyNegPct:this.fx('pct'),fxRoyNegMotivo:this.fx('motivo'),
+      royNegInfo:(()=>{ const pid=S.form.pedidoId||''; const p=(S.pedidos||[]).find(x=>x.id===pid)||{};
+        const fid0=(p.itens||[]).map(i=>i.fornecedorId).find(Boolean);
+        const c=fid0?this._ctrNaData(fid0,p.data||this.hoje()):null;
+        return {pedidoId:pid,
+          sub:c?('Contrato em vigor na data: '+(c.numero||'')+' · '+String(c.royalty).replace('.',',')+'%')
+               :'Não há contrato vigente na data deste pedido.',
+          ph:c?String(c.royalty).replace('.',','):'0'}; })(),
       mForn:M==='fornecedor',mCtr:M==='contrato',mRoy:M==='royalty',mProd:M==='produto',mRev:M==='revenda',mFicha:M==='ficha',
       mRej:M==='rejeitar',mDir:M==='direto',mCot:M==='cotacao',mEst:M==='estoque',mJusV:M==='justifvenc',mCanC:M==='cancelarcot',
       mProp:M==='proposta',mRod:M==='rodada',mAnx:M==='anexoped',mFat:M==='faturar',mPag:M==='pagamento',mCompF:M==='compforn',

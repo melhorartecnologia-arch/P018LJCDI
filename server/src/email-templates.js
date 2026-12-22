@@ -10,7 +10,7 @@ function layout(titulo, corpo, badge) {
     '<!doctype html><html><body style="margin:0;background:#f7f4ee;padding:24px;font-family:Arial,Helvetica,sans-serif;color:#272525">' +
     '<div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #eae3d6;border-radius:14px;overflow:hidden">' +
     '<div style="background:linear-gradient(135deg,#cfa055,#B38335 60%,#8a6428);padding:20px 24px;color:#fff">' +
-    '<div style="font-family:Georgia,serif;font-weight:700;font-size:18px;letter-spacing:.08em">CIDADE IMPERIAL</div>' +
+    '<div style="font-family:Georgia,serif;font-weight:700;font-size:20px;letter-spacing:.16em">BRAVVA</div>' +
     '<div style="font-size:11px;opacity:.9;letter-spacing:.06em;margin-top:2px">PLATAFORMA DA LOJA</div></div>' +
     '<div style="padding:24px">' +
     (badge

@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url'
 import { query, driver } from './db.js'
 import { migrate } from './migrate.js'
 import { loadState, saveState, loadCollection, COLLECTION_KEYS, loadConfigEmail, saveAnexo, loadAnexo,
-  lerUsuarioPorEmail, lerUsuarioPorId, atualizarUsuario, resetarDados, ALVOS_RESET_VALIDOS } from './repo.js'
+  lerUsuarioPorEmail, lerUsuarioPorId, atualizarUsuario, resetarDados, ALVOS_RESET_VALIDOS,
+  mergeState } from './repo.js'
 import * as auth from './auth.js'
 import { verifyConfig, sendTest, sendNotify } from './email.js'
 import { analisarDocumento, engineAtual, claudeDisponivel } from './analise-fiscal.js'
@@ -207,6 +208,23 @@ app.post('/api/auth/recuperar', async (req, res) => {
   } catch (err) {
     console.error('[server] recuperar acesso:', err)
     res.json(generica)
+  }
+})
+
+// Gravação por diferença — é por aqui que o aplicativo grava no dia a dia.
+// O navegador manda só o que mudou na sessão dele; o que ele não citou não é
+// tocado. Sem isso, quem salva por último apaga o trabalho de quem salvou
+// antes (a foto recém-anexada, o usuário recém-cadastrado).
+app.post('/api/state/merge', async (req, res, next) => {
+  try {
+    const delta = req.body
+    if (!delta || typeof delta !== 'object' || Array.isArray(delta)) {
+      return res.status(400).json({ ok: false, error: 'Corpo inválido: esperado objeto de alterações.' })
+    }
+    const aplicado = await mergeState(delta)
+    res.json({ ok: true, aplicado })
+  } catch (err) {
+    next(err)
   }
 })
 
