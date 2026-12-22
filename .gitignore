@@ -12,3 +12,6 @@ server/.pgdata-*/
 .env.*
 !.env.example
 logs/
+
+# Vídeo bruto do screencast (intermediário do ffmpeg) — só o .mp4 é versionado
+docs/video/*.webm
