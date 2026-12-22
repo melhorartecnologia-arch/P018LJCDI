@@ -1,0 +1,61 @@
+{
+  "antes": {
+    "inicio": 6,
+    "depoisDeB": 7,
+    "fotosDepoisDeB": 1,
+    "depoisDeA": 6,
+    "fotosDepoisDeA": 0
+  },
+  "depois": {
+    "inicio": 6,
+    "depoisDeB": 7,
+    "fotosDepoisDeB": 1,
+    "depoisDeA": 7,
+    "fotosDepoisDeA": 1,
+    "alteracaoDeA": "(24) 1111-1111"
+  },
+  "produto": "PRD-001",
+  "forn": [
+    "Atacadão Fluminense",
+    "Distribuidora Serra Verde",
+    "Imperial Bebidas Ltda",
+    "Insumos & Barris RJ"
+  ],
+  "rev": [
+    "Adega Quitandinha",
+    "Bar do Imperador",
+    "Choperia Alto da Serra",
+    "Empório Colonial"
+  ],
+  "ctr": {
+    "numero": "CT-2026-001",
+    "inicio": "01/01/2026",
+    "fim": "31/12/2026",
+    "pct": 3
+  },
+  "nf": {
+    "id": "NF-1207",
+    "data": "03/07/2026",
+    "valor": 3220,
+    "pct": 3,
+    "roy": 96.6
+  },
+  "repro": {
+    "pct": 5,
+    "roy": 161,
+    "hist": 1
+  },
+  "neg": {
+    "pct": 1.5,
+    "roy": 48.3,
+    "origem": "negociado"
+  },
+  "negIntacto": {
+    "pct": 1.5,
+    "contratoAgora": 7
+  },
+  "cart": {
+    "a": "120",
+    "b": "48"
+  }
+}
