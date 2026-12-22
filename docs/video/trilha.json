@@ -1,0 +1,130 @@
+[
+ {
+  "id": "abertura",
+  "at": 3.557
+ },
+ {
+  "id": "logoCap",
+  "at": 16.051
+ },
+ {
+  "id": "logoEntrada",
+  "at": 20.198
+ },
+ {
+  "id": "logoCabecalho",
+  "at": 44.12
+ },
+ {
+  "id": "listasCap",
+  "at": 55.055
+ },
+ {
+  "id": "listasForn",
+  "at": 60.555
+ },
+ {
+  "id": "listasRev",
+  "at": 77.824
+ },
+ {
+  "id": "cartCap",
+  "at": 85.311
+ },
+ {
+  "id": "cartTela",
+  "at": 101.246
+ },
+ {
+  "id": "cartDigita",
+  "at": 113.15
+ },
+ {
+  "id": "cartValida",
+  "at": 122.116
+ },
+ {
+  "id": "bugCap1",
+  "at": 136.776
+ },
+ {
+  "id": "bugCap2",
+  "at": 141.492
+ },
+ {
+  "id": "bugCap3",
+  "at": 154.452
+ },
+ {
+  "id": "bugLista",
+  "at": 182.418
+ },
+ {
+  "id": "bugCriado",
+  "at": 193.931
+ },
+ {
+  "id": "bugSalva",
+  "at": 211.149
+ },
+ {
+  "id": "bugConfere",
+  "at": 222.686
+ },
+ {
+  "id": "bugProva",
+  "at": 240.119
+ },
+ {
+  "id": "royCap",
+  "at": 252.128
+ },
+ {
+  "id": "royContrato",
+  "at": 263.547
+ },
+ {
+  "id": "royAltera",
+  "at": 282.123
+ },
+ {
+  "id": "royFeito",
+  "at": 293.125
+ },
+ {
+  "id": "royValor",
+  "at": 306.846
+ },
+ {
+  "id": "negCap",
+  "at": 318.485
+ },
+ {
+  "id": "negCartao",
+  "at": 327.179
+ },
+ {
+  "id": "negJustifica",
+  "at": 344.436
+ },
+ {
+  "id": "negSalvo",
+  "at": 359.992
+ },
+ {
+  "id": "negTeste",
+  "at": 369.724
+ },
+ {
+  "id": "negProva",
+  "at": 387.047
+ },
+ {
+  "id": "fechaTestes",
+  "at": 400.729
+ },
+ {
+  "id": "fechaDeploy",
+  "at": 416.943
+ }
+]
